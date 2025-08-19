@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Chris' DS app v1.9</title>
+<meta name="viewport" content="width=device-width, initial-scale=1", charset="UTF-8">
+<style>
+
+.flex-container {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.flex-item-left {
+   flex: 50%;
+}
+
+.flex-item-right {
+  flex: 50%;
+  margin: auto;
+  text-align: center;
+}
+
+.flex-buttons-container {
+  display: flex;
+  text-align: center;
+  justify-content: space-around;
+}
+
+.flex-buttons {
+/*  display: none; */
+  top: 20px;
+  z-index: 99;
+  font-size: 18px;
+  border: none;
+  outline: none;
+  color: white;
+  cursor: pointer;
+  padding: 15px;
+  border-radius: 4px;
+}
+
+.rider-entry {
+  border: 1px solid #848484;
+  height: 30px;
+  max-width: 120px;
+  font-size: 18px;
+  text-align: center;
+  -webkit-border-radius: 30px; 
+  -moz-border-radius: 30px; 
+  border-radius: 30px; 
+  outline: 0;
+}
+
+.nextBtn {
+  background-color: blue;
+}
+
+.nextBtn:hover {
+  background-color: #555;
+}
+
+.sprintBtn {
+  background-color: orange;
+}
+
+.sprintBtn:hover {
+  background-color: #555;
+}
+
+.blobBtn {
+  background-color: red;
+}
+
+.blobBtn:hover {
+  background-color: #555;
+}
+
+.runBtn {
+  background-color: green;
+}
+
+.runBtn:hover {
+  background-color: #555;
+}
+
+.countdownBtn {
+  font-size: 28px;
+  height: 55px;
+  max-width: 200px;
+  text-align: center;
+  -webkit-border-radius: 15px; 
+  -moz-border-radius: 15px; 
+  border-radius: 15px; 
+  outline: 0;
+}
+
+/* Tooltip container */
+.tooltip {
+  position: relative;
+  display: inline-block;
+}
+
+/* Tooltip text */
+.tooltip .tooltiptext {
+  visibility: hidden;
+  width: 120px;
+  background-color: black;
+  color: #fff;
+  text-align: center;
+  padding: 5px 0;
+  border-radius: 6px; 
+  position: absolute;
+  z-index: 1;
+}
+
+.tooltip .tooltiptext::after {
+  content: " ";
+  position: absolute;
+  top: 50%;
+  right: 100%; /* To the left of the tooltip */
+  margin-top: -5px;
+  border-width: 5px;
+  border-style: solid;
+  border-color: transparent black transparent transparent;
+}
+
+/* Show the tooltip text when you mouse over the tooltip container */
+.tooltip:hover .tooltiptext {
+  visibility: visible;
+}
+
+
+caption {
+  font-family: "Arial", "Verdana", sans-serif;
+  font-size: 24px;
+  padding: 30px;
+}
+
+table, th, td {
+/*  border: 1px solid black; */
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 10px;
+  text-align: left;
+}
+
+#t01 {
+  width: 50%;
+  background-color: #f1f1c1;
+}
+
+.slider {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 15px;
+  background: #d3d3d3;
+  outline: none;
+  opacity: 0.7;
+  -webkit-transition: .2s;
+  transition: opacity .2s;
+}
+
+.slider:hover {
+  opacity: 1;
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 25px;
+  height: 25px;
+  background: #4CAF50;
+  cursor: pointer;
+}
+
+.slider::-moz-range-thumb {
+  width: 25px;
+  height: 25px;
+  background: #4CAF50;
+  cursor: pointer;
+}
+
+.front-rider {
+  display: block;
+  font-size: 96px;
+  text-align: center;
+}
+
+.ToF-count {
+  display: inline;
+  width: 50%;
+  font-size: 128px;
+  text-align: center;
+}
+
+.next-rider {
+  display: block;
+  font-size: 32px;
+  text-align: center;
+  color: blue;
+}
+
+.countdown {
+  display: inline;
+  font-family: "Arial", "Verdana", sans-serif;
+  font-size: 40px;
+  text-align: center;
+  max-width: 70px;
+}
+
+.goText {
+  font-size: 96px;
+  color: green;
+  text-align: center;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="flex-container">
+  <div class="flex-item-left">
+    <table id="t01" style="width:100%">  <!-- Note replication of width attr -->
+      <caption>Team Sheet</caption>      <!-- Style defined above -->
+      <tr>
+        <th>Rider</th>
+        <th>Time on front</th> 
+        <th>(s)</th>
+      </tr>
+ 
+      <tr>
+        <td>
+          <div class="tooltip">
+
+            <!-- Could add a label in front of button here -->
+            <!-- Using text input rather than button allows setting max length. -->
+            <input type="text" class="rider-entry" id="name1" onclick="setRiderName(0,name1)"
+                   contenteditable="true" maxlength="9" value="1."
+                   style="color: white; background-color: green"
+            >
+            <span class="tooltiptext">Click to save
+            </span>
+          </div>
+        </td>
+        <td>
+          <input type="range" min="0" max="60" step="5" value="30" size="2"
+            class="slider" id="rider1">
+        </td>
+        <td>
+          <span id="cell1">30</span>   <!-- Use <span> so id can be used for text change later -->
+        </td>
+      </tr>
+
+      <tr>
+        <td>
+          <div class="tooltip">
+            <input type="text" class="rider-entry" id="name2" onclick="setRiderName(1,name2)"
+                   contenteditable="true" maxlength="9" value="2."
+                   style="color: black; background-color: orange"      
+            >
+            <span class="tooltiptext">Click to save
+            </span>
+           </div>
+        </td>
+        <td>
+          <input type="range" min="0" max="60" step="5" value="30" size="2" 
+            class="slider" id="rider2">
+        </td>
+        <td>
+          <span id="cell2">30</span>
+        </td>
+      </tr>
+ 
+      <tr>
+        <td>
+           <div class="tooltip">
+             <input type="text" class="rider-entry" id="name3" onclick="setRiderName(2,name3)"
+                    contenteditable="true" maxlength="9" value="3."
+                    style="color: white; background-color: blue"
+            >
+            <span class="tooltiptext">Click to save 
+            </span> 
+          </div>
+        </td>
+        <td>
+          <input type="range" min="0" max="60" step="5" value="30" size="2" 
+            class="slider" id="rider3">
+        </td>
+        <td>
+          <span id="cell3">30</span>
+        </td>
+      </tr>
+ 
+      <tr>
+        <td>
+           <div class="tooltip">
+             <input type="text" class="rider-entry" id="name4" onclick="setRiderName(3,name4)"
+                    contenteditable="true" maxlength="9" value="4."
+                    style="color: black; background-color: yellow"
+            >
+            <span class="tooltiptext">Click to save
+            </span>
+          </div>
+        </td>
+        <td>
+          <input type="range" min="0" max="60" step="5" value="30" size="2" 
+            class="slider" id="rider4">
+        </td>
+        <td>
+          <span id="cell4">30</span>
+        </td>
+      </tr>
+ 
+      <tr>
+        <td>
+          <div class="tooltip">
+             <input type="text" class="rider-entry" id="name5" onclick="setRiderName(4,name5)"
+                    contenteditable="true" maxlength="9" value="5."
+                    style="color: black; background-color: white"
+            >
+            <span class="tooltiptext">Click to save
+            </span>
+          </div>
+        </td>
+        <td>
+          <input type="range" min="0" max="60" step="5" value="30" size="2" 
+            class="slider" id="rider5">
+        </td>
+        <td>
+          <span id="cell5">30</span>
+        </td>
+      </tr>
+ 
+      <tr>
+        <td>
+          <div class="tooltip">
+             <input type="text" class="rider-entry" id="name6" onclick="setRiderName(5,name6)"
+                    contenteditable="true" maxlength="9" value="6."
+                    style="color: white; background-color: black"
+            >
+            <span class="tooltiptext">Click to save
+            </span>
+           </div>
+        </td>
+        <td>
+          <input type="range" min="0" max="60" step="5" value="30" size="2" 
+            class="slider" id="rider6">
+        </td>
+        <td>
+          <span id="cell6">30</span>
+        </td>
+      </tr>
+ 
+      <tr>
+        <td>
+          <div class="tooltip">
+             <input type="text" class="rider-entry" id="name7" onclick="setRiderName(6,name7)"
+                    contenteditable="true" maxlength="9" value="7."
+                    style="color: white; background-color: red"
+            >
+            <span class="tooltiptext">Click to save
+            </span>
+          </div>
+        <td>
+          <input type="range" min="0" max="60" step="5" value="30" size="2" 
+            class="slider" id="rider7">
+        </td>
+        <td>
+          <span id="cell7">30</span>
+        </td>
+      </tr>
+ 
+      <tr>
+        <td>
+          <div class="tooltip">
+             <input type="text" class="rider-entry" id="name8" onclick="setRiderName(7,name8)"
+                    contenteditable="true" maxlength="9" value="8."
+                    style="color: black; background-color: pink"
+            >
+            <span class="tooltiptext">Click to save</span>
+         </div>
+        </td>
+        <td>
+          <input type="range" min="0" max="60" step="5" value="30" size="2" 
+            class="slider" id="rider8">
+        </td>
+        <td>
+          <span id="cell8">30</span>
+        </td>
+      </tr>
+    </table>  <!-- t01 -->
+  </div>      <!-- flex-item-left -->
+
+  <div class="flex-item-right">
+    <span class="countdown" id="countdown_elements">Countdown Timer<br/><br/>
+      Min: <input class="countdown" type="number" id="mns" name="mns" value="00" 
+                  size=2 maxlength=2 min=0 max=59 step=1 />
+      Sec: <input class="countdown" type="number" id="scs" name="scs" value="00" 
+                  size=2 maxlength=2 min=0 max=59 step=1 /> <br/><br/><br/>
+      <input class="countdownBtn" type="button" id="btnct" value="START" onclick="startCountdown()"
+             style="color: white; background-color: green; width: 150px"/> 
+      <input class="countdownBtn" type="button" id="btnct_end" value="END" onclick="endCountdown(true)"
+             style="color: white; background-color: red"/> <br/><br/><br/>
+    </span>
+    <p class="goText" id="go_text"></p>
+
+    <p class="front-rider" id="front-rider"></p>
+    <p class="ToF-count"   id="ToF-count"></p>
+    <p class="next-rider"  id="next-rider"></p>
+  </div>      <!-- flex-item-right -->
+</div>        <!-- flex container -->
+
+<br>
+
+<div class="flex-buttons-container">
+  <button onclick="nextFunction()"   class="flex-buttons nextBtn"   id="nextBtn"   title="Next">Next</button>
+  <button onclick="sprintFunction()" class="flex-buttons sprintBtn" id="sprintBtn" title="Sprint">Sprint</button>
+  <button onclick="blobFunction()"   class="flex-buttons blobBtn"   id="blobBtn"   title="Blob">Blob</button>
+  <button onclick="runFunction()"    class="flex-buttons runBtn"    id="runBtn"    title="Run">Run</button>
+</div>
+
+<script>
+
+// Define our list of riders. Max 8.
+var Peloton = ["1. ", "2. ", "3. ", "4. ", "5. ", "6. ", "7. ", "8. "];
+
+// Initialise handles for slider controls
+var slider = [document.getElementById("rider1"),
+              document.getElementById("rider2"),
+              document.getElementById("rider3"),
+              document.getElementById("rider4"),
+              document.getElementById("rider5"),
+              document.getElementById("rider6"),
+              document.getElementById("rider7"),
+              document.getElementById("rider8")];
+
+// Initialise handles for slider value displays
+var output = [document.getElementById("cell1"),
+              document.getElementById("cell2"),
+              document.getElementById("cell3"),
+              document.getElementById("cell4"),
+              document.getElementById("cell5"),
+              document.getElementById("cell6"),
+              document.getElementById("cell7"),
+              document.getElementById("cell8")];
+
+// Reference some of the buttons
+var blobButton = document.getElementById("blobBtn");
+var runButton = document.getElementById("runBtn");
+
+// Update slider display in case page reloaded
+updateToFDisplay();
+
+// Display current slider value when adjusted (TODO: decide between innerHTML & textContent)
+slider[0].oninput = function() {
+  output[0].textContent = this.value;
+}
+slider[1].oninput = function() {
+  output[1].textContent = this.value;
+}
+slider[2].oninput = function() {
+  output[2].textContent = this.value;
+}
+slider[3].oninput = function() {
+  output[3].textContent = this.value;
+}
+slider[4].oninput = function() {
+  output[4].textContent = this.value;
+}
+slider[5].oninput = function() {
+  output[5].textContent = this.value;
+}
+slider[6].oninput = function() {
+  output[6].textContent = this.value;
+}
+slider[7].oninput = function() {
+  output[7].textContent = this.value;
+}
+
+/*
+// Display current slider value when adjusted (TODO: can't use output[n] here)
+for( var i=0; i<Peloton.length; i++ ) {
+  slider[i].oninput = function(i) {
+    output[i].textContent = this.value;
+  }
+}
+*/
+
+
+// User button handlers
+var runTimer;   // Required for timer start/stop operations.
+var rider = 0;  // Keep track of lead rider (0..7)
+
+/*
+  Handler for NEXT button. Each row moves up one place; top row goes to bottom.
+*/
+function nextFunction() {
+  var table=document.getElementById("t01");
+  var PreviousRow;
+  var CurrentRow;
+
+  for(var i=2; i<table.rows.length; i++) {
+    CurrentRow = table.rows[i];
+    PreviousRow = table.rows[i-1];
+    SendUp(CurrentRow, PreviousRow);
+  }
+  rider++;
+  if( rider > Peloton.length-1 ) {
+    rider = 0;
+  }
+  currentSeconds = getRiderTOF(rider); // reload from next rider (TODO: this really shouldn't be here!)
+}
+
+function SendUp(CurrentRow, PreviousRow) {
+  PreviousRow.parentNode.insertBefore(CurrentRow, PreviousRow);
+}
+
+/*
+  Handler for SPRINT button. Sets all active riders (ie those with a non-0 ToF) to ToF = 5s.
+*/
+function sprintFunction() {
+  for( var i=0; i<Peloton.length; i++ ) {
+    if( getRiderTOF(i) > 0 )
+      setRiderTOF(i,5);
+  }
+}
+
+/*
+  Handler for BLOB button. Bit like a 'pause' function? If so, do we need it? (could toggle run)
+*/
+function blobFunction() {
+  blobButton.disabled = true;
+  blobButton.style.background = "gray";
+
+  runButton.disabled = false;
+  runButton.style.background = "green";
+  
+  // if countdown timer not present, then overwrite rider display.
+  if(countdownActive == false){
+    document.getElementById("front-rider").style.color="red";
+    document.getElementById("front-rider").innerHTML = "BLOB!"
+  }
+
+  clearInterval( runTimer );
+}
+
+/*
+  Handler for RUN button. 
+  Runs timer for lead rider, cycles(!) on expiry to next rider.
+  Repeats until timer is explicitly cleared by another function, eg BLOB.
+  Or should this button just toggle?
+  Need to disable once pressed as multiple presses cause incorrect operation.
+*/
+function runFunction() {
+  // Check that countdown timer is not still displayed & de-activate
+  var obj = document.getElementById('countdown_elements');
+  if( obj ) obj.remove();
+  obj = document.getElementById('go_text');
+  if( obj ) obj.remove();
+  countdownActive = false;
+
+  blobButton.disabled = false;
+  blobButton.style.background = "red";
+  runButton.disabled = true;
+  runButton.style.background = "gray";
+  //runButton.textContent = "BLOB";
+  document.getElementById("front-rider").style.color="black";
+
+  // This slightly convoluted syntax *should* work in all browsers
+  runTimer = setInterval(function(){ runLoop("First param", "Second param"); }, 1000);
+}
+
+/*
+  Main loop called from RUN button
+*/
+
+var firstRun = true;                 // Is this the first time through?
+var expired = false;                 // Has current ToF counter expired?
+var currentSeconds = getRiderTOF(0); // Initial load of lead rider's ToF
+
+function runLoop(FirstParam, SecondParam) {
+
+  if( firstRun ) {
+    currentSeconds = getRiderTOF(rider); // in case it changes before 1st run
+    firstRun = false;
+  }
+
+  if( expired ) {
+    for (var i=0; i<Peloton.length; i++ ) {
+      nextFunction();                      // move all riders one place up the table
+      currentSeconds = getRiderTOF(rider); // read next rider's ToF
+      if (currentSeconds > 0 ) {           // keep going until we find a non-zero one
+        break;
+      }
+    }
+    if( i == Peloton.length ) {
+      blobFunction();                 // pause if there's no active riders
+    }
+    expired = false;                  // only clear on success
+  }
+
+  document.getElementById("front-rider").innerHTML = getRiderName(rider);
+
+  if( currentSeconds == 10 || currentSeconds <= 5 )
+    document.getElementById("ToF-count").style.color="red";
+  else
+    document.getElementById("ToF-count").style.color="black";
+
+  // Output the result in an element with id="ToF-count" (note rider is -1 from display value).
+  var dispSecs = currentSeconds.toString().padStart(2,'0');
+
+  document.getElementById("ToF-count").innerHTML = "00:" + dispSecs;
+  document.getElementById("next-rider").innerHTML = "Next up: " + getNextRiderName(rider);
+
+  currentSeconds--;
+
+  if( currentSeconds <= 0 ) {  // ToF has expired
+     expired = true;
+  }
+}
+
+/*
+  A horrible worker function to return the current lead rider's ToF
+*/
+function getRiderTOF(rdr) {
+  return slider[rdr].value;
+}
+
+/*
+  Horrible function to set new rider Tof
+*/
+function setRiderTOF(rdr,sec) {
+  slider[rdr].value = 5;
+  updateToFDisplay(); /* Update slider text to reflect new value(s) */
+}
+
+/*
+   Another horrible function to update all numeric ToFs from slider value. Needed in case
+   page is just reloaded (for new run) after sliders have been moved, as well as to update
+   display after changing ToF from setRiderTOF() which occurs if 'Sprint' button pressed.
+*/
+function updateToFDisplay() {
+  for( var i=0; i<Peloton.length; i++ ) {
+    output[i].textContent = slider[i].value;
+  }
+}
+
+/*
+  Function to return the front rider's name
+*/
+function getRiderName(rdr) {
+  return Peloton[rdr];
+}
+
+/*
+  Function to return the next available rider to go on the front
+*/
+function getNextRiderName(rdr) {
+
+  for( var i=0; i<Peloton.length; i++ ) {
+    if( getRiderTOF((rdr+1)%Peloton.length) > 0 )
+      break;
+    rdr++;
+  }
+
+  return Peloton[(rdr+1)%Peloton.length];
+}
+
+/*
+  Function to set rider's name when button label is updated by the user
+*/
+function setRiderName(rider, Btn) {
+    Peloton[rider] = Btn.value;
+}
+
+/*
+  Functions relating to countdown timer
+*/
+
+var countdownTimer = -1;    // ID of countdown timer
+var countdownActive = true; // Flag set false when countdown (if any) completes.
+
+//get HTML elements
+var el_mns       = document.getElementById('mns');
+var el_scs       = document.getElementById('scs');
+var el_btnct     = document.getElementById('btnct');
+var el_btnct_end = document.getElementById('btnct_end');
+var el_go_text   = document.getElementById('go_text');
+
+function startCountdown() {
+
+  var targetTime; // Time of day at which countdown will expire
+
+  // calculate countdown in mS from now, ensuring integer values used (not strings).
+  const countdownSecs = parseInt(el_mns.value*60) + parseInt(el_scs.value);
+  const currentTime = Date.parse(new Date()); // read current host time
+  
+  targetTime = new Date(currentTime + countdownSecs*1000); // add required offset in ms
+  
+  // Schedule display update function at 4Hz
+  // This slightly convoluted syntax *should* work in all browsers
+  countdownTimer = setInterval(function(){ updateCountdown(targetTime); }, 250);
+}
+
+/*
+  Function called when END button pressed (from_GUI=true), or upon countdown timer expiry (from_GUI=false).
+  Removes countdown timer elements & stops timer (if running).
+*/
+function endCountdown(from_GUI) {
+
+  var obj = document.getElementById('countdown_elements');
+  if( obj ) obj.remove(); // delete all HTML elements forming the countdown timer (if present).
+
+  if( from_GUI ){
+    if( countdownTimer != -1 )
+      clearInterval(countdownTimer);
+  }
+  countdownActive = false; // Set flag to denote countdown activity complete.
+}
+
+/*
+  Function to update the countdown timer display
+*/
+function updateCountdown(toTarget){
+  const t = getTimeLeft(toTarget);
+
+  updateDisplay(t);
+
+  if( t.total <= 0 ){
+    clearInterval(countdownTimer);
+  }
+}
+
+/*
+  Function to return time left until target time reached.
+*/
+function getTimeLeft(target){
+  const total = Date.parse(target) - Date.parse(new Date());
+  const mins  = Math.floor( (total/1000/60) % 60 );
+  const secs  = Math.floor ( (total/1000) % 60 );
+
+  return {
+    total,
+    mins,
+    secs
+  };
+}
+
+/*
+  Function to update countdown display.
+  Colours change at key points, and display is replaced with text for last 3s.
+*/
+function updateDisplay(t){
+
+  // Change countdown colour for 1s each minute
+  if(t.secs==0){ 
+    el_mns.style.color="red";
+    el_scs.style.color="red";
+  }
+  else{
+    el_mns.style.color="black";
+    el_scs.style.color="black";
+  }
+
+  // Change countdown colour on 30s, 20s & last 10s
+  if(t.mins==0){
+    if(t.secs==30 || t.secs==20 || t.secs<=10) {
+      el_mns.style.color="red";
+      el_scs.style.color="red";
+    }
+    else{
+      el_mns.style.color="black";
+      el_scs.style.color="black";
+    }
+  }
+
+  // Update countdown until we're in the last 3 secs
+  if( t.total > 3000 ){
+    el_mns.value = pad(t.mins,2);
+    el_scs.value = pad(t.secs,2);
+  }
+  else{
+    endCountdown(false);
+    if( t.secs==3 )
+      el_go_text.innerHTML = "Go!";
+    else if( t.secs==2 )
+        el_go_text.innerHTML = "Go! Go!";
+    else if(t.secs==1 )
+      el_go_text.innerHTML = "Go! Go! Go!";
+  }
+}
+
+/*
+  Function to display 'num' as 'size' digits, including leading zeroes.
+*/
+function pad(num, size) {
+    var s = "000000000" + num;
+    return s.substr(s.length-size);
+}
+
+</script>
+</body>
+</html>
